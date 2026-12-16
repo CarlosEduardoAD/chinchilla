@@ -1,5 +1,5 @@
-module github.com/go-chi/chi/v5
+module chinchilla
 
-// Chi supports the four most recent major versions of Go.
-// See https://github.com/go-chi/chi/issues/963.
 go 1.24
+
+require github.com/go-chi/chi/v5 v5.2.5
