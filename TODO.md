@@ -5,7 +5,7 @@
 3. ~~hooks/responseWriter.go — status-capturing wrapper~~ done
 4. ~~hooks/middleware.go — dispatch middleware, wire into Mux~~ done
 5. ~~hooks/hooks_test.go — registry + middleware tests~~ done
-6. chinchilla.go — Mux wrapper embedding chi.Mux, hook glue
+6. ~~chinchilla/chinchilla.go — Mux wrapper embedding chi.Mux, hook glue~~ done
 7. chinchilla_test.go — passthrough + hook fire/remove tests
 
 ## Plugins — participants ((w, r), in-chain, transformative)
