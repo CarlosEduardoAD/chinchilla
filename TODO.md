@@ -10,8 +10,8 @@
 
 ## Plugins — participants ((w, r), in-chain, transformative)
 
-1. Design plugin interface — lifecycle: mount, transform, unmount
-2. json plugin — binder, stdlib signature-compatible
-3. semaphore plugin — concurrency limiter, middleware-compatible
-4. plugin_test.go — per-plugin tests
-5. README.md — usage docs for both systems
+1. ~~Design plugin interface~~ done — `Plugin = func(http.Handler) http.Handler`, mount anywhere middleware fits
+2. ~~json plugin~~ done — `plugin/json/`, mirrors `encoding/json` API, swap lib = change import
+3. ~~semaphore plugin~~ done — `plugin/semaphore/`, standalone type + `Limit` middleware, no backlog (use `middleware.Throttle` for that)
+4. ~~plugin tests~~ done — `plugin/json/json_test.go`, `plugin/semaphore/semaphore_test.go`
+5. ~~README.md — usage docs for both systems~~ done — `plugin/README.md` (hooks vs plugins table, json/semaphore usage, resource-owning pattern + OnShutdown, design principles)
