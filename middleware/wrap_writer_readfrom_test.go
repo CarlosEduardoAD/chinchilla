@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/go-chi/chi/v5/middleware"
+	"github.com/CarlosEduardoAD/chinchilla/middleware"
 )
 
 func TestWrapResponseWriterReadFromStatus(t *testing.T) {
