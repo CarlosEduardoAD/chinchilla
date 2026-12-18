@@ -15,7 +15,7 @@ interface, nothing to remove except an import and a wiring line.
 ## Install
 
 ```sh
-go get chinchilla
+go get github.com/CarlosEduardoAD/chinchilla
 ```
 
 ## Quick start
@@ -26,8 +26,8 @@ package main
 import (
 	"net/http"
 
-	"chinchilla/chinchilla"
-	"chinchilla/plugin/semaphore"
+	"github.com/CarlosEduardoAD/chinchilla/chinchilla"
+	"github.com/CarlosEduardoAD/chinchilla/plugin/semaphore"
 )
 
 func main() {
@@ -91,7 +91,7 @@ that the stdlib does not have are provided on top (`MustMarshal`, `Write`,
 `Decode`, `Read`):
 
 ```go
-import json "chinchilla/plugin/json"
+import json "github.com/CarlosEduardoAD/chinchilla/plugin/json"
 
 func PostItem(w http.ResponseWriter, r *http.Request) {
 	var item Item

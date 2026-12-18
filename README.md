@@ -1,48 +1,46 @@
-# <img alt="chi" src="https://cdn.rawgit.com/go-chi/chi/master/_examples/chi.svg" width="220" />
-
+# <img alt="chinchilla" src="https://cdn.rawgit.com/go-chi/chi/master/_examples/chi.svg" width="220" />
 
 [![GoDoc Widget]][GoDoc]
 
-<a href="README.zh-CN.md">简体中文</a>
+`chinchilla` is a lightweight, idiomatic and composable router for building Go HTTP services —
+a drop-in extension of [chi](https://github.com/go-chi/chi). Everything chi does, chinchilla
+does (it embeds `chi.Mux` and is fully `net/http` compatible), plus two stdlib-only extension
+systems of its own: **hooks** (post-hoc request observers) and **plugins** (in-chain,
+response-transforming components).
 
-`chi` is a lightweight, idiomatic and composable router for building Go HTTP services. It's
-especially good at helping you write large REST API services that are kept maintainable as your
-project grows and changes. `chi` is built on the new `context` package introduced in Go 1.7 to
-handle signaling, cancelation and request-scoped values across a handler chain.
-
-The focus of the project has been to seek out an elegant and comfortable design for writing
-REST API servers, written during the development of the Pressly API service that powers our
-public API service, which in turn powers all of our client-side applications.
-
-The key considerations of chi's design are: project structure, maintainability, standard http
-handlers (stdlib-only), developer productivity, and deconstructing a large system into many small
-parts. The core router `github.com/go-chi/chi` is quite small (less than 1000 LOC), but we've also
-included some useful/optional subpackages: [middleware](/middleware), [render](https://github.com/go-chi/render)
-and [docgen](https://github.com/go-chi/docgen). We hope you enjoy it too!
+The key considerations of chinchilla's design are: project structure, maintainability, standard
+http handlers (stdlib-only), developer productivity, and deconstructing a large system into many
+small parts. The core router is quite small (chi itself is under 1000 LOC), and the extension
+systems are plain function types — no interfaces to satisfy, nothing to remove except an import
+and a wiring line.
 
 ## Install
 
 ```sh
-go get -u github.com/go-chi/chi/v5
+go get github.com/CarlosEduardoAD/chinchilla
 ```
-
 
 ## Features
 
-* **Lightweight** - cloc'd in ~1000 LOC for the chi router
-* **Fast** - yes, see [benchmarks](#benchmarks)
-* **100% compatible with net/http** - use any http or middleware pkg in the ecosystem that is also compatible with `net/http`
-* **Designed for modular/composable APIs** - middlewares, inline middlewares, route groups and sub-router mounting
-* **Context control** - built on new `context` package, providing value chaining, cancellations and timeouts
-* **Robust** - in production at Pressly, Cloudflare, Heroku, 99Designs, and many others (see [discussion](https://github.com/go-chi/chi/issues/91))
-* **Doc generation** - `docgen` auto-generates routing documentation from your source to JSON or Markdown
-* **Go.mod support** - as of v5, go.mod support (see [CHANGELOG](https://github.com/go-chi/chi/blob/master/CHANGELOG.md))
-* **No external dependencies** - plain ol' Go stdlib + net/http
-
+* **Lightweight** — chi router core (~1000 LOC) + two plain-function extension systems
+* **Fast** — yes, see [benchmarks](#benchmarks)
+* **100% compatible with net/http** — use any http or middleware pkg in the ecosystem that is also compatible with `net/http`
+* **Hooks** — observers that fire after every completed request with `(r, status, err)`; removable at runtime, fire even on panic. See [hooks](hooks/).
+* **Plugins** — request-stage components with `(w, r)` access that may transform the response; signature-identical to chi middleware, mounted anywhere a middleware fits. See [plugin](plugin/).
+* **Bundled plugins** — [`plugin/json`](plugin/json/) (stdlib-signature-compatible JSON binder) and [`plugin/semaphore`](plugin/semaphore/) (in-flight limiter, no backlog)
+* **Lifecycle** — `Mux.OnShutdown` for resource-owning plugins (connection pools, caches, file handles)
+* **Designed for modular/composable APIs** — middlewares, inline middlewares, route groups and sub-router mounting
+* **Context control** — built on the `context` package, providing value chaining, cancellations and timeouts
+* **Robust** — the router core is chi, in production at Pressly, Cloudflare, Heroku, 99Designs, and many others (see [discussion](https://github.com/go-chi/chi/issues/91))
+* **Doc generation** — `docgen` auto-generates routing documentation from your source to JSON or Markdown
+* **No external dependencies** — plain ol' Go stdlib + net/http
 
 ## Examples
 
-See [_examples/](https://github.com/go-chi/chi/blob/master/_examples/) for a variety of examples.
+See [_examples/](_examples/) — including dedicated examples for the extension systems:
+
+* [_examples/hooks/](_examples/hooks/) — audit logging, error counters, runtime hook removal, slow-request observation
+* [_examples/plugins/](_examples/plugins/) — whole-router and per-route semaphore limits, JSON binding, streaming encode
 
 
 **As easy as:**
@@ -53,12 +51,12 @@ package main
 import (
 	"net/http"
 
-	"github.com/go-chi/chi/v5"
+	"github.com/CarlosEduardoAD/chinchilla/chinchilla"
 	"github.com/go-chi/chi/v5/middleware"
 )
 
 func main() {
-	r := chi.NewRouter()
+	r := chinchilla.New() // embeds chi.Mux — chi.Router compatible
 	r.Use(middleware.Logger)
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("welcome"))
@@ -66,6 +64,35 @@ func main() {
 	http.ListenAndServe(":3000", r)
 }
 ```
+
+## Hooks & plugins
+
+The two systems chinchilla adds on top of chi. Both are plain function types over `net/http` —
+no registration machinery, no interfaces.
+
+| System | Signature | Access | Runs |
+|---|---|---|---|
+| **Plugin** | `func(http.Handler) http.Handler` | `(w, r)`, in-chain, may transform the response | during the request |
+| **Hook** | `func(*http.Request, int, error)` | post-hoc, **no response access** | after the request |
+
+```go
+m := chinchilla.New()
+
+// Plugin: cap in-flight requests (429 when full, no backlog)
+m.Use(semaphore.Limit(10))
+
+// Hook: observe every completed request, even panics
+m.AddHook(func(r *http.Request, status int, err error) {
+	log.Printf("%s %s -> %d", r.Method, r.URL.Path, status)
+})
+
+// Lifecycle: resource-owning plugins register cleanup
+m.OnShutdown(func(context.Context) error { pool.Close(); return nil })
+```
+
+Full documentation — mounting, bundled plugins, resource-owning plugin pattern, hook removal —
+in [plugin/README.md](plugin/README.md).
+
 
 **REST Preview:**
 
