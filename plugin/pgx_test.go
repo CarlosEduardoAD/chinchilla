@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"chinchilla/chinchilla"
-	"chinchilla/plugin"
+	"github.com/CarlosEduardoAD/chinchilla/chinchilla"
+	"github.com/CarlosEduardoAD/chinchilla/plugin"
 )
 
 // pool stands in for pgxpool.Pool with the same lifecycle API:

@@ -7,7 +7,7 @@ package semaphore
 import (
 	"net/http"
 
-	"chinchilla/plugin"
+	"github.com/CarlosEduardoAD/chinchilla/plugin"
 )
 
 // Semaphore holds up to n concurrent tokens.
@@ -18,7 +18,7 @@ type Semaphore struct {
 // New returns a Semaphore allowing n concurrent holders. Panics if n < 1.
 func New(n int) *Semaphore {
 	if n < 1 {
-		panic("chinchilla/plugin/semaphore: New expects n > 0")
+		panic("github.com/CarlosEduardoAD/chinchilla/plugin/semaphore: New expects n > 0")
 	}
 	return &Semaphore{tokens: make(chan struct{}, n)}
 }

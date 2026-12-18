@@ -10,7 +10,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"chinchilla/hooks"
+	"github.com/CarlosEduardoAD/chinchilla/hooks"
 )
 
 // Mux is a router that embeds [chi.Mux] and dispatches registered

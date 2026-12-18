@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	json "chinchilla/plugin/json"
+	json "github.com/CarlosEduardoAD/chinchilla/plugin/json"
 )
 
 func TestRoundTrip(t *testing.T) {

@@ -35,7 +35,7 @@ func Valid(data []byte) bool { return json.Valid(data) }
 func MustMarshal(v any) []byte {
 	b, err := json.Marshal(v)
 	if err != nil {
-		panic("chinchilla/plugin/json: MustMarshal: " + err.Error())
+		panic("github.com/CarlosEduardoAD/chinchilla/plugin/json: MustMarshal: " + err.Error())
 	}
 	return b
 }

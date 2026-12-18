@@ -15,8 +15,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"chinchilla/chinchilla"
-	"chinchilla/plugin"
+	"github.com/CarlosEduardoAD/chinchilla/chinchilla"
+	"github.com/CarlosEduardoAD/chinchilla/plugin"
 )
 
 // NewPgx is the real-world pgx plugin constructor, exactly the pattern

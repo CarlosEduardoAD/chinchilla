@@ -1,4 +1,4 @@
-module chinchilla
+module github.com/CarlosEduardoAD/chinchilla
 
 go 1.25.0
 

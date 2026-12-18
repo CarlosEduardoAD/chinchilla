@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"chinchilla/plugin/semaphore"
+	"github.com/CarlosEduardoAD/chinchilla/plugin/semaphore"
 )
 
 func TestLimitCapsConcurrency(t *testing.T) {
